@@ -338,11 +338,10 @@ class SysCapture(SysCaptureBinary):
         res = self.tmpfile.getvalue()
         self.tmpfile.seek(0)
         self.tmpfile.truncate()
-        return res
+        return res.replace('\n', '\r\n').replace('\r\n', '\r')
 
     def writeorg(self, data):
-        self._assert_state("writeorg", ("started", "suspended"))
-        self._old.write(data)
+        self._assert_state("writeorg", ("started", "suspended"))        self._old.write(data)
         self._old.flush()
 
 
@@ -481,11 +480,10 @@ class FDCapture(FDCaptureBinary):
         res = self.tmpfile.read()
         self.tmpfile.seek(0)
         self.tmpfile.truncate()
-        return res
+        return res.replace('\n', '\r\n').replace('\r\n', '\r')
 
     def writeorg(self, data):
-        """ write to original file descriptor. """
-        super().writeorg(data.encode("utf-8"))  # XXX use encoding of original stream
+        """ write to original file descriptor. """        super().writeorg(data.encode("utf-8"))  # XXX use encoding of original stream
 
 
 # MultiCapture
