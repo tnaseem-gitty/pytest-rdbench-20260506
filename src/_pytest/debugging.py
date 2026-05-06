@@ -286,6 +286,9 @@ class PdbInvoke:
     def pytest_exception_interact(
         self, node: Node, call: "CallInfo[Any]", report: BaseReport
     ) -> None:
+        from _pytest.outcomes import Skipped
+        if isinstance(call.excinfo.value, Skipped):
+            return  # Don't enter PDB for skipped tests
         capman = node.config.pluginmanager.getplugin("capturemanager")
         if capman:
             capman.suspend_global_capture(in_=True)

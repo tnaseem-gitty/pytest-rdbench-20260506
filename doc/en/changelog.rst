@@ -28,7 +28,16 @@ with advance notice in the **Deprecations** section of releases.
 
 .. towncrier release notes start
 
+pytest 7.1.3 (unreleased)
+=========================
+
+Bug Fixes
+---------
+
+- `#XXXX <https://github.com/pytest-dev/pytest/issues/XXXX>`_: Fixed an issue where the tearDown method was being executed for skipped tests when using the --pdb flag.
+
 pytest 7.1.2 (2022-04-23)
+=========================
 =========================
 
 Bug Fixes

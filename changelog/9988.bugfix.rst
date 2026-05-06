@@ -1,0 +1,1 @@
+Fixed an issue where the tearDown method was being executed for skipped tests when using the --pdb flag.

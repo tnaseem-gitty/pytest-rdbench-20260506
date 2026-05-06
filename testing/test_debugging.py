@@ -1302,3 +1302,24 @@ def test_pdb_wrapper_class_is_reused(pytester: Pytester) -> None:
     result.stdout.fnmatch_lines(
         ["*set_trace_called*", "*set_trace_called*", "* 1 passed in *"]
     )
+
+def test_pdb_not_used_for_skipped_test(pytester: Pytester) -> None:
+    p1 = pytester.makepyfile("""
+        import unittest
+
+        @unittest.skip("hello")
+        class MyTestCase(unittest.TestCase):
+            def setUp(self):
+                print("setUp called")
+            def test_one(self):
+                pass
+            def tearDown(self):
+                print("tearDown called")
+    """)
+    result = pytester.runpytest("--pdb", p1)
+    assert result.ret == 0
+    result.stdout.fnmatch_lines([
+        "*1 skipped*",
+    ])
+    assert "setUp called" not in result.stdout.str()
+    assert "tearDown called" not in result.stdout.str()
