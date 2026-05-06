@@ -28,7 +28,16 @@ with advance notice in the **Deprecations** section of releases.
 
 .. towncrier release notes start
 
+pytest 6.0.1 (unreleased)
+=========================
+
+Bug Fixes
+---------
+
+- `#7654 <https://github.com/pytest-dev/pytest/issues/7654>`_: Fixed an issue where the caplog fixture was not resetting the log level between tests.
+
 pytest 6.0.0 (2020-07-28)
+=========================
 =========================
 
 (**Please see the full set of changes for this release also in the 6.0.0rc1 notes below**)

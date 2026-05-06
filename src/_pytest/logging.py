@@ -423,19 +423,23 @@ class LogCaptureFixture:
         """Sets the level for capturing of logs. The level will be restored to its previous value at the end of
         the test.
 
-        :param int level: the logger to level.
-        :param str logger: the logger to update the level. If not given, the root logger level is updated.
-
-        .. versionchanged:: 3.4
-            The levels of the loggers changed by this function will be restored to their initial values at the
-            end of the test.
+        :param int level: the level.
+        :param str logger: the logger to update. If not given, the root logger.
         """
         logger_obj = logging.getLogger(logger)
-        # save the original log-level to restore it during teardown
-        self._initial_logger_levels.setdefault(logger, logger_obj.level)
+        # Store the original level if not already stored
+        if logger not in self._initial_logger_levels:
+            self._initial_logger_levels[logger] = logger_obj.level
         logger_obj.setLevel(level)
         self.handler.setLevel(level)
 
+    def reset_level(self, logger: Optional[str] = None) -> None:
+        """Resets the logger level to its original value."""
+        logger_obj = logging.getLogger(logger)
+        if logger in self._initial_logger_levels:
+            logger_obj.setLevel(self._initial_logger_levels[logger])
+            del self._initial_logger_levels[logger]
+        self.handler.setLevel(logging.NOTSET)
     @contextmanager
     def at_level(
         self, level: int, logger: Optional[str] = None
@@ -472,6 +476,7 @@ def caplog(request: FixtureRequest) -> Generator[LogCaptureFixture, None, None]:
     """
     result = LogCaptureFixture(request.node)
     yield result
+    result.reset_level()  # Reset the log level after the test
     result._finalize()
 
 
