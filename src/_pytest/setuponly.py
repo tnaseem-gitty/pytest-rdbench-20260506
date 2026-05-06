@@ -1,8 +1,8 @@
 import pytest
+from _pytest.compat import saferepr
 
 
-def pytest_addoption(parser):
-    group = parser.getgroup("debugconfig")
+def pytest_addoption(parser):    group = parser.getgroup("debugconfig")
     group.addoption(
         "--setuponly",
         "--setup-only",
@@ -65,11 +65,9 @@ def _show_fixture_action(fixturedef, msg):
         if deps:
             tw.write(" (fixtures used: {})".format(", ".join(deps)))
 
-    if hasattr(fixturedef, "cached_param"):
-        tw.write("[{}]".format(fixturedef.cached_param))
+        tw.write("[{}]".format(saferepr(fixturedef.cached_param)))
 
     tw.flush()
-
     if capman:
         capman.resume_global_capture()
 
