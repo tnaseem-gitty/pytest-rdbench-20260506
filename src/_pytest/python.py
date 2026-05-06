@@ -24,11 +24,10 @@ from typing import Tuple
 from typing import Union
 
 import py
-
+import pytest
 import _pytest
 from _pytest import fixtures
-from _pytest import nodes
-from _pytest._code import filter_traceback
+from _pytest import nodesfrom _pytest._code import filter_traceback
 from _pytest._code import getfslineno
 from _pytest._code.code import ExceptionInfo
 from _pytest._io import TerminalWriter
@@ -176,14 +175,16 @@ def pytest_pyfunc_call(pyfuncitem: "Function") -> Optional[object]:
         async_warn_and_skip(pyfuncitem.nodeid)
     funcargs = pyfuncitem.funcargs
     testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+    # Check for xfail marker
+    xfail_marker = pyfuncitem.get_closest_marker("xfail")
+    if xfail_marker is not None:
+        reason = xfail_marker.kwargs.get("reason", "")
+        pytest.xfail(reason)
+    
     result = testfunction(**testargs)
-    if hasattr(result, "__await__") or hasattr(result, "__aiter__"):
-        async_warn_and_skip(pyfuncitem.nodeid)
-    return True
 
 
-def pytest_collect_file(path: py.path.local, parent) -> Optional["Module"]:
-    ext = path.ext
+def pytest_collect_file(path: py.path.local, parent) -> Optional["Module"]:    ext = path.ext
     if ext == ".py":
         if not parent.session.isinitpath(path):
             if not path_matches_patterns(
