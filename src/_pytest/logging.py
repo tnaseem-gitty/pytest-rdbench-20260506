@@ -441,7 +441,7 @@ class LogCaptureFixture:
     def clear(self) -> None:
         """Reset the list of log records and the captured log text."""
         self.handler.reset()
-
+        self._item.stash[caplog_records_key] = {when: [] for when in ("setup", "call", "teardown")}
     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
         """Set the level of a logger for the duration of a test.
 
