@@ -432,12 +432,13 @@ class EncodedFile(object):
     def write(self, obj):
         if isinstance(obj, six.text_type):
             obj = obj.encode(self.encoding, "replace")
+        elif isinstance(obj, bytes):
+            pass  # obj is already bytes, no need to decode
         elif _PY3:
             raise TypeError(
-                "write() argument must be str, not {}".format(type(obj).__name__)
+                "write() argument must be str or bytes, not {}".format(type(obj).__name__)
             )
         self.buffer.write(obj)
-
     def writelines(self, linelist):
         data = "".join(linelist)
         self.write(data)
