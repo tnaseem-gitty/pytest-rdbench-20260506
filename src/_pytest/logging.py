@@ -356,10 +356,11 @@ class LogCaptureFixture:
         for logger_name, level in self._initial_logger_levels.items():
             logger = logging.getLogger(logger_name)
             logger.setLevel(level)
+        # restore handler log level
+        self.handler.setLevel(self._initial_logger_levels.get(None, logging.NOTSET))
 
     @property
-    def handler(self) -> LogCaptureHandler:
-        """
+    def handler(self) -> LogCaptureHandler:        """
         :rtype: LogCaptureHandler
         """
         return self._item._store[caplog_handler_key]
