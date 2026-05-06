@@ -79,11 +79,10 @@ def create_new_paste(contents):
 
     params = {
         "code": contents,
-        "lexer": "python3" if sys.version_info[0] >= 3 else "python",
+        "lexer": "text",
         "expiry": "1week",
     }
-    url = "https://bpaste.net"
-    response = urlopen(url, data=urlencode(params).encode("ascii")).read()
+    url = "https://bpaste.net"    response = urlopen(url, data=urlencode(params).encode("ascii")).read()
     m = re.search(r'href="/raw/(\w+)"', response.decode("utf-8"))
     if m:
         return "%s/show/%s" % (url, m.group(1))
