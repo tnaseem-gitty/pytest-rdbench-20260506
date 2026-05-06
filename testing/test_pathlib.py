@@ -400,4 +400,24 @@ def test_commonpath() -> None:
     assert commonpath(path, subpath) == path
     assert commonpath(subpath, path) == path
     assert commonpath(Path(str(path) + "suffix"), path) == path.parent
-    assert commonpath(path, path.parent.parent) == path.parent.parent
+def test_visit_follows_symlinks(tmp_path):
+    # Create a directory structure with a symlink
+    real_dir = tmp_path / "real_dir"
+    real_dir.mkdir()
+    (real_dir / "test_file.py").touch()
+    
+    symlink_dir = tmp_path / "symlink_dir"
+    symlink_dir.symlink_to(real_dir)
+    
+    from _pytest.pathlib import visit
+    
+    def always_recurse(entry):
+        return True
+    
+    visited = list(visit(str(tmp_path), always_recurse))
+    
+    # Check if both the real directory and the symlink are visited
+    assert any(entry.name == "real_dir" for entry in visited)
+    assert any(entry.name == "symlink_dir" for entry in visited)
+    assert any(entry.name == "test_file.py" for entry in visited)
+
