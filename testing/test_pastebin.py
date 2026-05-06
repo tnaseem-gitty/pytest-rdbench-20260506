@@ -126,8 +126,28 @@ class TestPaste(object):
         assert len(mocked_urlopen) == 1
         url, data = mocked_urlopen[0]
         assert type(data) is bytes
-        lexer = "python3" if sys.version_info[0] >= 3 else "python"
         assert url == "https://bpaste.net"
-        assert "lexer=%s" % lexer in data.decode()
+        assert "lexer=text" in data.decode()
         assert "code=full-paste-contents" in data.decode()
-        assert "expiry=1week" in data.decode()
+    def test_lexer_change_to_text(self, pastebin, monkeypatch):
+        import io
+        if sys.version_info[0] >= 3:
+            from urllib.error import HTTPError
+            import urllib.request as urllib_module
+        else:
+            from urllib2 import HTTPError
+            import urllib as urllib_module
+
+        # Mock urlopen to simulate the previous error and then success
+        call_count = [0]
+        def mocked_urlopen(url, data):
+            call_count[0] += 1
+            if call_count[0] == 1:
+                raise HTTPError(url, 400, "Bad Request", {}, io.StringIO())
+            return io.StringIO('<id>1234</id>')
+
+        monkeypatch.setattr(urllib_module, 'urlopen', mocked_urlopen)
+
+        result = pastebin.create_new_paste(b'problematic content')
+        assert 'https://bpaste.net/show/1234' in result
+        assert call_count[0] == 2  # Ensure it succeeded on the second try

@@ -73,22 +73,36 @@ def create_new_paste(contents):
 
     if sys.version_info < (3, 0):
         from urllib import urlopen, urlencode
+        from urllib2 import HTTPError
     else:
         from urllib.request import urlopen
         from urllib.parse import urlencode
+        from urllib.error import HTTPError
 
     params = {
         "code": contents,
-        "lexer": "python3" if sys.version_info[0] >= 3 else "python",
+        "lexer": "text",
         "expiry": "1week",
     }
     url = "https://bpaste.net"
-    response = urlopen(url, data=urlencode(params).encode("ascii")).read()
-    m = re.search(r'href="/raw/(\w+)"', response.decode("utf-8"))
-    if m:
-        return "%s/show/%s" % (url, m.group(1))
-    else:
-        return "bad response: " + response
+    
+    max_attempts = 2
+    for attempt in range(max_attempts):
+        try:
+            response = urlopen(url, data=urlencode(params).encode("ascii")).read()
+            if isinstance(response, bytes):
+                response = response.decode("utf-8")
+            m = re.search(r'href="/raw/(\w+)"|<id>(\w+)</id>', response)
+            if m:
+                paste_id = m.group(1) or m.group(2)
+                return "%s/show/%s" % (url, paste_id)
+            else:
+                return "bad response: " + response
+        except HTTPError:
+            if attempt == max_attempts - 1:  # last attempt
+                raise  # re-raise the last exception
+    
+    return "Failed to create paste after {} attempts".format(max_attempts)
 
 
 def pytest_terminal_summary(terminalreporter):
