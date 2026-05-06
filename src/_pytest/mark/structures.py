@@ -356,16 +356,24 @@ class MarkDecorator:
 
 
 def get_unpacked_marks(obj: object) -> Iterable[Mark]:
-    """Obtain the unpacked marks that are stored on an object."""
-    mark_list = getattr(obj, "pytestmark", [])
-    if not isinstance(mark_list, list):
-        mark_list = [mark_list]
+    """Obtain the unpacked marks that are stored on an object, including those from base classes."""
+    mark_list = []
+    if isinstance(obj, type):
+        mro = obj.__mro__
+    else:
+        mro = obj.__class__.__mro__
+    for cls in mro:
+        cls_marks = getattr(cls, "pytestmark", [])
+        print(f"Class: {cls.__name__}, Marks: {cls_marks}, _pytestmark: {getattr(cls, '_pytestmark', 'None')}")
+        if not isinstance(cls_marks, list):
+            cls_marks = [cls_marks]
+        mark_list.extend(cls_marks)
+    print(f"Final mark list: {mark_list}")
+    return normalize_mark_list(mark_list)
     return normalize_mark_list(mark_list)
 
-
 def normalize_mark_list(
-    mark_list: Iterable[Union[Mark, MarkDecorator]]
-) -> Iterable[Mark]:
+    mark_list: Iterable[Union[Mark, MarkDecorator]]) -> Iterable[Mark]:
     """
     Normalize an iterable of Mark or MarkDecorator objects into a list of marks
     by retrieving the `mark` attribute on MarkDecorator instances.
@@ -388,13 +396,38 @@ def store_mark(obj, mark: Mark) -> None:
     assert isinstance(mark, Mark), mark
     # Always reassign name to avoid updating pytestmark in a reference that
     # was only borrowed.
-    obj.pytestmark = [*get_unpacked_marks(obj), mark]
-
-
+    if not hasattr(obj, "_pytestmark"):
+        obj._pytestmark = []
+    obj._pytestmark.append(mark)
+    print(f"Stored mark: {mark} on object: {obj}")
+    existing_marks = list(get_unpacked_marks(obj))
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
+    print(f"Final pytestmark on object {obj}: {obj.pytestmark}")
+    existing_marks = list(get_unpacked_marks(obj))
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
+    print(f"Final pytestmark on object {obj}: {obj.pytestmark}")
+    existing_marks = list(get_unpacked_marks(obj))
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
+    print(f"Final pytestmark on object {obj}: {obj.pytestmark}")
+    existing_marks = list(get_unpacked_marks(obj))
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
+    print(f"Final pytestmark on object {obj}: {obj.pytestmark}")
+    existing_marks = list(get_unpacked_marks(obj))
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
+    print(f"Final pytestmark on object {obj}: {obj.pytestmark}")
+    existing_marks = list(get_unpacked_marks(obj))
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
+    print(f"Existing marks on object {obj}: {existing_marks}")
+    obj.pytestmark = [*existing_marks]
 # Typing for builtin pytest marks. This is cheating; it gives builtin marks
 # special privilege, and breaks modularity. But practicality beats purity...
-if TYPE_CHECKING:
-    from _pytest.scope import _ScopeName
+if TYPE_CHECKING:    from _pytest.scope import _ScopeName
 
     class _SkipMarkDecorator(MarkDecorator):
         @overload  # type: ignore[override,misc,no-overload-impl]
