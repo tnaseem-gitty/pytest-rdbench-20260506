@@ -2,10 +2,10 @@
 python version compatibility code
 """
 import functools
+import numpy as np
 import inspect
 import io
-import re
-import sys
+import reimport sys
 from contextlib import contextmanager
 from inspect import Parameter
 from inspect import signature
@@ -68,10 +68,9 @@ def num_mock_patch_args(function):
     if any(mock_modules):
         sentinels = [m.DEFAULT for m in mock_modules if m is not None]
         return len(
-            [p for p in patchings if not p.attribute_name and p.new in sentinels]
+            [p for p in patchings if not p.attribute_name and (p.new in sentinels if not isinstance(p.new, np.ndarray) else any(np.array_equal(p.new, s) for s in sentinels))]
         )
     return len(patchings)
-
 
 def getfuncargnames(function, is_method=False, cls=None):
     """Returns the names of a function's mandatory arguments.
