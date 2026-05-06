@@ -504,15 +504,16 @@ class Module(nodes.File, PyCollector):
                 _pytest._code.ExceptionInfo.from_current().getrepr(style="short")
             )
         except self.fspath.ImportMismatchError:
+            from _pytest.pathlib import case_insensitive_path_compare
+            if case_insensitive_path_compare(str(self.fspath), str(self.fspath.pyimport())):
+                # The module was found, but in a different case. This is likely the root cause of the issue.
+                raise self.CollectError(
+                    "Import error: The module was found, but the file path case doesn't match. "
+                    "This can cause issues on case-insensitive file systems like Windows. "
+                    "Please ensure the file path case matches exactly."
+                )
             e = sys.exc_info()[1]
             raise self.CollectError(
-                "import file mismatch:\n"
-                "imported module %r has this __file__ attribute:\n"
-                "  %s\n"
-                "which is not the same as the test file we want to collect:\n"
-                "  %s\n"
-                "HINT: remove __pycache__ / .pyc files and/or use a "
-                "unique basename for your test file modules" % e.args
             )
         except ImportError:
             from _pytest._code.code import ExceptionInfo

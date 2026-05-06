@@ -24,6 +24,13 @@ else:
 
 __all__ = ["Path", "PurePath"]
 
+def case_insensitive_path_compare(path1, path2):
+    """Compare two paths in a case-insensitive manner on Windows."""
+    if sys.platform.startswith('win'):
+        return os.path.normcase(str(path1)) == os.path.normcase(str(path2))
+    return path1 == path2
+
+
 
 LOCK_TIMEOUT = 60 * 60 * 3
 
