@@ -356,11 +356,30 @@ class MarkDecorator:
 
 
 def get_unpacked_marks(obj: object) -> Iterable[Mark]:
-    """Obtain the unpacked marks that are stored on an object."""
-    mark_list = getattr(obj, "pytestmark", [])
-    if not isinstance(mark_list, list):
-        mark_list = [mark_list]
-    return normalize_mark_list(mark_list)
+    """Obtain the unpacked marks that are stored on an object and its parent classes."""
+    mark_dict = {}
+    
+    if inspect.isclass(obj):
+        # Collect marks from all parent classes
+        for cls in reversed(inspect.getmro(obj)):
+            cls_marks = getattr(cls, "pytestmark", [])
+            if not isinstance(cls_marks, list):
+                cls_marks = [cls_marks]
+            for mark in cls_marks:
+                mark_obj = getattr(mark, "mark", mark)
+                if isinstance(mark_obj, Mark):
+                    mark_dict[mark_obj.name] = mark_obj
+    else:
+        # For non-class objects, get marks as before
+        obj_marks = getattr(obj, "pytestmark", [])
+        if not isinstance(obj_marks, list):
+            obj_marks = [obj_marks]
+        for mark in obj_marks:
+            mark_obj = getattr(mark, "mark", mark)
+            if isinstance(mark_obj, Mark):
+                mark_dict[mark_obj.name] = mark_obj
+    
+    return mark_dict.values()
 
 
 def normalize_mark_list(
