@@ -558,9 +558,8 @@ def visit(
     entries = sorted(os.scandir(path), key=lambda entry: entry.name)
     yield from entries
     for entry in entries:
-        if entry.is_dir(follow_symlinks=False) and recurse(entry):
+        if entry.is_dir(follow_symlinks=True) and recurse(entry):
             yield from visit(entry.path, recurse)
-
 
 def absolutepath(path: Union[Path, str]) -> Path:
     """Convert a path to an absolute path using os.path.abspath.
