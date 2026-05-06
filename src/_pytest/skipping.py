@@ -254,6 +254,11 @@ def pytest_runtest_call(item: Item) -> Generator[None, None, None]:
         if xfailed and not xfailed.run:
             xfail("[NOTRUN] " + xfailed.reason)
 
+    # Re-evaluate xfail marks just before yielding
+    item._store[xfailed_key] = xfailed = evaluate_xfail_marks(item)
+    if not item.config.option.runxfail and xfailed and not xfailed.run:
+        xfail("[NOTRUN] " + xfailed.reason)
+
     yield
 
 
@@ -262,6 +267,10 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]):
     outcome = yield
     rep = outcome.get_result()
     xfailed = item._store.get(xfailed_key, None)
+    # Re-evaluate xfail marks to catch dynamically added markers
+    if xfailed is None or call.when == "call":
+        xfailed = evaluate_xfail_marks(item)
+        item._store[xfailed_key] = xfailed
     # unittest special case, see setting of unexpectedsuccess_key
     if unexpectedsuccess_key in item._store and rep.when == "call":
         reason = item._store[unexpectedsuccess_key]
